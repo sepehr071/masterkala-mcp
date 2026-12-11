@@ -45,6 +45,9 @@ async def mk_product(
     badge = _first(r'rounded-bl-2xl px-3 py-5 w-fit text-xs text-white[^"]*">\s*([^<]+?)\s*</div>', doc)
     breadcrumbs = next((x for x in ld if x.get("@type") == "BreadcrumbList"), {})
     video = next((x for x in ld if x.get("type") == "VideoObject"), {})
+    images = item.get("image") or []
+    if isinstance(images, str):
+        images = [images]
 
     result: dict[str, Any] = {
         "id": product_id,
@@ -73,8 +76,8 @@ async def mk_product(
             )
         ],
         "description": clip(item["description"].strip(), 300, full_text) if item.get("description") else None,
-        "image": (item.get("image") or [None])[0],
-        "images": (item.get("image") or [])[:4],
+        "image": images[0] if images else None,
+        "images": images[:4],
         "video": video.get("contentUrl"),
         "url": url,
     }

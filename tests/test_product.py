@@ -29,6 +29,16 @@ async def test_mk_product(client, api):
     assert {"productids": ["24855"], "compare": "1"} in [api.body(i) for i in (1, 2)]
 
 
+async def test_mk_product_single_image_url(client, api):
+    image = "https://masterkala.com/image/cache/product-600x600.webp"
+    product = json.dumps({"@type": "Product", "name": "Earbuds", "image": image})
+    api["/product/24855/x"] = f'<script type="application/ld+json">{product}</script>'
+    api["product/getproductattribute"] = fixture("attributes_24855.json")
+    api["productreview/getproductreviews"] = fixture("reviews.json")
+    result = (await client.call_tool("mk_product", {"product_id": 24855})).structured_content
+    assert result["image"] == image and result["images"] == [image]
+
+
 async def test_mk_product_without_offer(client, api):
     # price above final_price but has_offer false: the site shows one price, no discount
     api["/product/24855/x"] = fixture("product_24855.html") + "\n  has_offer: false,\n"
